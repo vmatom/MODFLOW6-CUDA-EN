@@ -21,6 +21,7 @@ __pycache__/
 *.mod
 *.zip
 !/benchmarks/DISV_480k_5years.zip
+!/benchmarks/IES_40k_matched_CPU_GPU.zip
 *.7z
 *.tar*
 *.whl

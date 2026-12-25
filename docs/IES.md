@@ -18,6 +18,27 @@ py -3.11 -B tests\make_ies_examples.py
 
 The generator creates examples/ies_drn_60 and examples/ies_drn_10000 and skips existing example directories. It uses a deterministic recharge series and synthetic drain observations from a stock CPU run. Both cases have 40,000 cells, 400 drains, a K multiplier and a drain conductance parameter. Day 60 or days 9,000 and 10,000 have zero weight. The long example can require substantial time. It was checked for preparation, not timed as a complete 10,000-day ensemble.
 
+## Matched CPU tests
+
+[Download the nine PEST++ IES cases (ZIP, 1.77 MB)](https://github.com/vmatom/MODFLOW6-CUDA-EN/raw/main/benchmarks/IES_40k_matched_CPU_GPU.zip)
+
+SHA-256 of the ZIP is `694638223023c4c6a62dbcc326cf025b597f90c45bda25d3dae52f15c4866964`.
+
+The synthetic 40,000-cell DISV model has 400 drains and daily recharge changes over 60 days. The archive contains the shared model, control files, initial and updated parameter and observation ensembles, weights and run logs. PEST++ ran on the CPU in all cases. The reference runs used GPU acceleration for the MODFLOW solves and partial matrix assembly.
+
+- Each ensemble size (12, 50 and 100, including base) was tested with seeds 61224, 61225 and 61226. All nine runs completed five updates.
+- Initial lambda was 1.0 and could change after the first update. Observation noise was off. The requested subset size was 12, but the logs report “not using subset” for all 45 updates. The trial counts match the full ensemble sizes.
+- The CPU script copies each saved `fit.0.par.csv` into the CPU run as `prior.csv`. This keeps the starting parameters identical across builds. The comparison excludes base from the day-60 discharge percentiles. Day 60 had zero weight in calibration.
+
+Extract the ZIP into a new folder and run these commands there in a terminal. This standalone test uses Python 3.9 or later, PEST++ IES 5.2.25 (`pestpp-ies`) and MODFLOW 6.8.2 (`mf6`) on PATH. The archive README also explains how to set explicit executable paths.
+
+~~~bat
+python prepare_cpu.py --verify
+python prepare_cpu.py 12 61224 --run
+~~~
+
+The second command runs one case and writes `cpu_runs/n012_s61224/comparison.csv`. This is the case we replayed locally on CPU. The other eight cases include GPU results and inputs for independent CPU runs.
+
 ## Scope and interpretation
 
 - Use estimation mode, one mf6.exe command, numeric templates and output instruction files. Scripted model commands, tied parameters, prior information, external tables and unsupported PST options are rejected. The application builds a temporary PST using the dialog settings. Use trusted inputs only.

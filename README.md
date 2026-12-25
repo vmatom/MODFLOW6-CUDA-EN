@@ -1,6 +1,8 @@
 # MODFLOW 6 CUDA · PEST GPU
 
-**24 December 2026** · [What changed](CHANGELOG.md) · [PEST++ IES setup](docs/IES.md) · [New benchmarks](docs/BENCHMARKS.md)
+**25 December 2026** · [What changed](CHANGELOG.md) · [PEST++ IES setup](docs/IES.md) · [New benchmarks](docs/BENCHMARKS.md)
+
+**PEST++ IES · 40,000 cells** · [Download nine GPU runs for matched CPU tests (ZIP, 1.77 MB)](https://github.com/vmatom/MODFLOW6-CUDA-EN/raw/main/benchmarks/IES_40k_matched_CPU_GPU.zip) · [Reproduce on CPU](docs/IES.md#matched-cpu-tests)
 
 **Original 480,000-cell DISV benchmark** · [Download the five-year model (ZIP, 9.28 MB)](https://github.com/vmatom/MODFLOW6-CUDA-EN/raw/main/benchmarks/DISV_480k_5years.zip) · [Run instructions and CPU/GPU comparison](benchmarks/README.md)
 

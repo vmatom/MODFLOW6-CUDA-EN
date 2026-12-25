@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25 · Nine PEST++ IES cases for matched CPU tests
+
+[Download the ZIP](https://github.com/vmatom/MODFLOW6-CUDA-EN/raw/main/benchmarks/IES_40k_matched_CPU_GPU.zip) or [follow the CPU instructions](docs/IES.md#matched-cpu-tests). The archive pairs nine GPU runs of the 40,000-cell DISV model with CPU control files that reuse the saved starting ensembles. It includes all five updates, run logs and a script to compare day-60 drain discharge. Ensemble sizes were 12, 50 and 100, each with seeds 61224, 61225 and 61226.
+
 ## 2026-12-24 · Original five-year DISV model
 
 [Download the benchmark and compare two runs](benchmarks/README.md). The ZIP contains the 11 unchanged inputs from the original 480,000-cell CPU and GPU runs. SHA-256 checksums cover the ZIP and each input. The optional Python script compares all 61 saved states and checks the printed water budgets.
