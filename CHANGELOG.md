@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-26 · Newton solver, PEST++ IES and experimental Radeon support
+
+- Reuse the multigrid hierarchy and run V-cycles through CUDA Graphs on eligible DISV Newton systems.
+- Added optional CUDA assembly of NPF and STO terms and their Newton derivatives. Use `Start-Newton-CUDA.cmd`. The updated installer checks the new MODFLOW callback and rebuilds stale libraries.
+- The persistent PEST++ IES worker now reuses grid connectivity, GPU buffers, the compiled kernel and a CUDA stream across realizations. Hydraulic coefficients and state are refreshed for each model run. Context reuse remains opt-in.
+- Added experimental AMD Radeon support through OpenCL with FP64, a pre-run VRAM estimate, and numbered output folders with model and device labels such as `20261226_mine_1_F_GPU`.
+- Fixed duplicate output errors when an OBS file repeats the matching FILEOUT declaration at the end of a CONTINUOUS block. Conflicting names are still rejected.
+
+[Setup, validation and limitations](docs/NEWTON.md). On a 609,819-active-cell case, forward time fell from 61 min 20 s on the original CUDA solver to 33 min 54 s. In a separate 40,000-cell IES test, caching reduced assembly setup by 90.5%. The 0.21 s difference in total session time was within run-to-run variation. All optimized variants matched on heads, drain discharge and fitted parameters.
+
 ## 2026-12-25 · Nine PEST++ IES cases for matched CPU tests
 
 [Download the ZIP](https://github.com/vmatom/MODFLOW6-CUDA-EN/raw/main/benchmarks/IES_40k_matched_CPU_GPU.zip) or [follow the CPU instructions](docs/IES.md#matched-cpu-tests). The archive pairs nine GPU runs of the 40,000-cell DISV model with CPU control files that reuse the saved starting ensembles. It includes all five updates, run logs and a script to compare day-60 drain discharge. Ensemble sizes were 12, 50 and 100, each with seeds 61224, 61225 and 61226.

@@ -1,5 +1,7 @@
 # PEST++ IES in the Windows application
 
+[26 December 2026 · Newton assembly, workspace reuse, AMD OpenCL and device comparisons](NEWTON.md)
+
 Open **PEST++ IES** in the main window. This workflow is independent of PEST_HP and its agent settings. The program prepares private input copies. **Check files** stages and validates inputs without executing PEST++, MODFLOW or CUDA. It cannot establish convergence.
 
 1. Complete the [Windows setup](BUILD.md). Install PEST++ separately. Select a trusted local pestpp-ies.exe in the dialog, put it in bin or add it to PATH. Tests used 5.2.25.

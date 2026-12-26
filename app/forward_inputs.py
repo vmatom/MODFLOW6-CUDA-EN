@@ -90,6 +90,7 @@ def stage(source,work,mode,tick,*,overrides=None):
                 dst.write(block)
         if binary:continue
         section=''
+        continuous_output=None
         trim=False
         with target.open('rb') as f:
             for number,line in enumerate(f,1):
@@ -97,7 +98,8 @@ def stage(source,work,mode,tick,*,overrides=None):
                 line=line.strip()
                 if not line or line.startswith((b'#',b'!',b'//')):continue
                 require(b'\x00' not in line,f'Undeclared binary file {rel}')
-                if role not in ('sim','nam','OC6','ims') and not LINK.search(line) and not BAD.search(line):
+                if (role not in ('sim','nam','OC6','ims') and not LINK.search(line) and not BAD.search(line)
+                        and not (continuous_output is not None and line[:3].upper()==b'END')):
                     continue
                 row=tokens(line)
                 if not row:continue
@@ -107,8 +109,20 @@ def stage(source,work,mode,tick,*,overrides=None):
                         f'External reference in {rel}, line {number}. Use local relative paths')
                 require(key not in ('EXTERNAL','INCLUDE','EXECUTE','SYSTEM','RUN','SHELL'),
                         f'Invalid directive {key} in {rel}')
-                if key=='BEGIN':section=a[1]
-                if key=='END':section=''
+                if key=='BEGIN':
+                    section=a[1]
+                    continuous_output=None
+                if key=='END':
+                    section=''
+                    # FloPy may echo the OBS output on the closing line. It is
+                    # a label for this block, not another writer for the file.
+                    if a[1:3]==['CONTINUOUS','FILEOUT']:
+                        require((len(row)==4 or (len(row)==5 and a[4] in ('BINARY','(BINARY)')))
+                                and continuous_output==local(row[3]),
+                                f'Mismatched FILEOUT in END CONTINUOUS — {rel}, line {number}')
+                        continuous_output=None
+                        continue
+                    continuous_output=None
                 if role=='sim' and key not in ('BEGIN','END'):
                     require('OPEN/CLOSE' not in a,'Place the mfsim.nam sections in the file itself')
                     if section=='TIMING':
@@ -152,6 +166,8 @@ def stage(source,work,mode,tick,*,overrides=None):
                     name=row[i+1]
                     if word=='FILEOUT':
                         value=output(name)
+                        if i==2 and a[:2]==['BEGIN','CONTINUOUS']:
+                            continuous_output=Path(value)
                         if role=='OC6':
                             owner['oc'][key]=value
                             if key=='BUDGETCSV':owner['budgetcsv']=value

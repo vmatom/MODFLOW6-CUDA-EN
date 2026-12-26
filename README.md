@@ -1,14 +1,16 @@
 # MODFLOW 6 CUDA · PEST GPU
 
-**25 December 2026** · [What changed](CHANGELOG.md) · [PEST++ IES setup](docs/IES.md) · [New benchmarks](docs/BENCHMARKS.md)
+**26 December 2026** · [Changelog](CHANGELOG.md) · [Newton and Radeon setup, benchmarks and limitations](docs/NEWTON.md) · [PEST++ IES](docs/IES.md)
+
+The updated CUDA solver reuses the multigrid hierarchy on eligible DISV models. Run `Start-Newton-CUDA.cmd` to try partial GPU assembly. In IES, enable CUDA context reuse to keep the workspace between realizations. Both options are experimental.
 
 **PEST++ IES · 40,000 cells** · [Download nine GPU runs for matched CPU tests (ZIP, 1.77 MB)](https://github.com/vmatom/MODFLOW6-CUDA-EN/raw/main/benchmarks/IES_40k_matched_CPU_GPU.zip) · [Reproduce on CPU](docs/IES.md#matched-cpu-tests)
 
 **Original 480,000-cell DISV benchmark** · [Download the five-year model (ZIP, 9.28 MB)](https://github.com/vmatom/MODFLOW6-CUDA-EN/raw/main/benchmarks/DISV_480k_5years.zip) · [Run instructions and CPU/GPU comparison](benchmarks/README.md)
 
-**Experimental support for NVIDIA GeForce RTX 50 Series.** In a fresh folder, `Start.cmd` selects CUDA 12.8 for RTX 50. All three kernels compiled for `sm_120`. Numerical tests and timings used an RTX 3070 Ti. Accuracy and performance on RTX 50 hardware remain unverified. [Run the RTX 50 checks](docs/RTX50.md).
+**Experimental support for NVIDIA GeForce RTX 50 Series.** In a fresh folder, `Start.cmd` selects CUDA 12.8 for RTX 50. The three original kernels compiled for `sm_120`. Numerical tests and timings used an RTX 3070 Ti. Accuracy and performance on RTX 50 hardware remain unverified. [Run the RTX 50 checks](docs/RTX50.md).
 
-The update adds CUDA matrix assembly for supported unconfined DISV cells and an optional PEST++ IES window. Two different synthetic 480,000-cell tests ran on a Ryzen 9 9950X and an RTX 3070 Ti.
+The 24 December update added CUDA matrix assembly for supported unconfined DISV cells and an optional PEST++ IES window. Two different synthetic 480,000-cell tests ran on a Ryzen 9 9950X and an RTX 3070 Ti.
 
 | Test | CPU | GPU-assisted | CPU / GPU |
 | --- | ---: | ---: | ---: |
@@ -21,7 +23,7 @@ The first row is one forward simulation. The second uses a four-agent research r
 
 An experimental Windows application for running MODFLOW 6 simulations, comparing groundwater heads with the stock CPU solver and calibrating models with local PEST_HP agents or PEST++ IES. A small set of Fortran patches connects MODFLOW to a double-precision CUDA solver through callbacks. The application is independent of USGS, the PEST authors and NVIDIA.
 
-**Source preview.** This repository contains Python, C and CUDA sources, a patch set and build scripts. The application requires local dependencies. A synthetic model is included. Original contributions are licensed under [GNU GPL version 3 only](LICENSE) (`GPL-3.0-only`). See [license scope](LICENSING.md).
+**Source preview.** This repository contains Python, C, CUDA and OpenCL sources, a patch set and build scripts. The application requires local dependencies. A synthetic model is included. Original contributions are licensed under [GNU GPL version 3 only](LICENSE) (`GPL-3.0-only`). See [license scope](LICENSING.md).
 
 **[How it works and preliminary results](docs/OVERVIEW.md)** · A prototype reduced runtime from 473.44 s to 25.05 s in one 480,000-cell DISV simulation. The CPU was faster on a small grid. A separate PEST_HP benchmark on a different DIS6 model took 28% less time for the parameter perturbations. Agent counts, MODFLOW versions and output settings differed. The test stopped before parameter optimization.
 
@@ -29,16 +31,16 @@ An experimental Windows application for running MODFLOW 6 simulations, comparing
 
 | Workflow | Computation | Main limits |
 | --- | --- | --- |
-| Forward simulation | Stock MF6 and IMS on CPU, or a locally built MF6 DLL with CUDA linear solves | One GWF model with DIS6 or DISV. Optional single GWT with a separate IMS. GPU coupling requires DIS6 without BUY, VSC or FMI. |
+| Forward simulation | Stock MF6 and IMS on CPU, or a locally built MF6 DLL with CUDA or experimental Radeon OpenCL solves | One GWF model with DIS6 or DISV. Optional single GWT with a separate IMS. GPU coupling requires DIS6 without BUY, VSC or FMI. |
 | PEST++ IES | Sequential CPU and GPU comparisons, forecasts and best-model export | Requires a separate pestpp-ies.exe. See [supported inputs](docs/IES.md). |
-| PEST calibration | PEST_HP coordinates agents on CPU. The model solver uses CUDA. | Classic text PST. DIS6 supports concurrent batches of linear systems. DISV uses individual GPU jobs with a concurrency limit. |
+| PEST calibration | PEST_HP coordinates agents on CPU. The model solver uses CUDA or experimental OpenCL. | Classic text PST. DIS6 supports concurrent batches of linear systems. DISV uses individual GPU jobs with a concurrency limit. |
 | Auto-tuning | Times a generated workload or a small sample of the selected model | Requires one visible NVIDIA GPU with telemetry. Apply the suggestion manually and check it on your workload. |
 | Export | Recreates input files from parameters, templates and supported PLPROC steps | Requires a matching PST and PAR. A Jacobian-only run does not estimate new parameters. |
-| Particle tracking | MF6 PRT reference or an experimental CUDA kernel | Steady confined DIS6 with one time step. See [input restrictions](docs/BUILD.md#running-a-model). |
+| Particle tracking | MF6 PRT reference or an experimental CUDA or OpenCL kernel | Steady confined DIS6 with one time step. See [input restrictions](docs/BUILD.md#running-a-model). |
 
 ## Getting started
 
-1. Extract the project into a short, writable ASCII path without spaces on Windows x64. You need an internet connection for the first installation and a compatible NVIDIA driver for GPU workloads.
+1. Extract the project into a short, writable ASCII path without spaces on Windows x64. You need an internet connection for the first installation and a compatible NVIDIA driver for CUDA workloads.
 2. Double-click `Start.cmd`. The installer downloads about 3.06–3.36 GB, verifies checksums, prepares a private Python runtime, installs CUDA PyTorch, MODFLOW 6 and the PEST tools, then builds the native libraries. Allow about 14 GB of free space if the project, cache and temporary files share a drive.
 3. Wait for the application to open. Subsequent launches work offline when the installation is complete. If interrupted, open the same file again. Progress appears in the console and in `.bootstrap/install.log`.
 

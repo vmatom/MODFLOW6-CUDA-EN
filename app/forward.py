@@ -50,12 +50,16 @@ def brief_error(d):
 
 
 class Samples:
-    def __init__(self,d):
+    def __init__(self,d,opencl=False):
         self.d=d
         self.meter=None
         self.hw=dict(threads=os.cpu_count(),ram=memory()[0])
         try:
-            self.meter=Meter()
+            if opencl:
+                from opencl_meter import AMDMeter
+                self.meter=AMDMeter()
+            else:
+                self.meter=Meter()
             self.hw=self.meter.spec.copy()
         except Exception as exc:self.hw['monitor_note']=str(exc)
         self.previous=times()
@@ -114,9 +118,10 @@ def balance(work,m):
                 max_abs_pct=max(map(abs,values),default=None),last_pct=values[-1] if values else None)
 
 
-def cuda_check(d,models):
-    require((d/'cuda.json').is_file() and (d/'linear.jsonl').is_file(),'Missing CUDA report')
-    summary=json.loads((d/'cuda.json').read_text())
+def cuda_check(d,models,key='cuda'):
+    report=d/(key+'.json')
+    require(report.is_file() and (d/'linear.jsonl').is_file(),'Missing GPU report')
+    summary=json.loads(report.read_text())
     stats={m['name']:dict(kind=m['kind'],solves=0,skipped=0,methods={},max_residual=0.) for m in models}
     with (d/'linear.jsonl').open() as f:
         for line in f:
@@ -126,12 +131,12 @@ def cuda_check(d,models):
             require(r['pointer_match'] and r['bmi']==name+'/X' and s['kind']==r['kind'] and
                     0<=r['residual_inf']<=1e-5,'Unverified IMS system '+name)
             s['max_residual']=max(s['max_residual'],r['residual_inf'])
-            if not r['cuda']:
+            if not r.get(key):
                 require(r['iterations']==0 and r['initial_norm']<=summary['tolerance'],'Skipped solve '+name)
                 s['skipped']+=1
                 continue
-            require(r['types'][0]=='torch.cuda' and r['types'][-1]==summary['device'] and r['iterations']>0,
-                    'No evidence of a CUDA solve for '+name)
+            require(r['types'][0]==('opencl' if key=='opencl' else 'torch.cuda') and r['types'][-1]==summary['device'] and r['iterations']>0,
+                    'No verified GPU solve for '+name)
             s['solves']+=1
             alg=r['solver']
             s['methods'][alg]=s['methods'].get(alg,0)+1
@@ -158,10 +163,11 @@ def verify(d,manifest,info):
         info['balances'][name]=b
         if b['max_abs_pct'] is None:warnings.append(name+' — budget printing is off in OC')
         elif b['max_abs_pct']>.1:warnings.append(f"{name} — discrepancy {b['max_abs_pct']:.4g} %")
-    if info['mode']=='gpu':
-        info['cuda']=cuda_check(d,manifest['models'])
-        for name,s in info['cuda']['systems'].items():
-            require(s['solves']>0,f'{name} — no verified CUDA solves. Check initial conditions and linear.jsonl')
+    if info['mode'] in ('gpu','opencl'):
+        key='opencl' if info['mode']=='opencl' else 'cuda'
+        info[key]=cuda_check(d,manifest['models'],key)
+        for name,s in info[key]['systems'].items():
+            require(s['solves']>0,f'{name} — no verified GPU solves. Check initial conditions and linear.jsonl')
     info['files']={str(p.relative_to(work)):p.stat().st_size for p in work.rglob('*')
                    if p.is_file() and str(p.relative_to(work)) not in manifest['inputs']}
     info['warnings']=warnings
@@ -184,18 +190,19 @@ def main(d):
         own_process_tree()
         cfg=json.loads((d/'request.json').read_text())
         mode=cfg['mode']
-        require(mode in ('cpu','gpu'),'Unknown mode')
+        require(mode in ('cpu','gpu','opencl'),'Unknown mode')
         info.update(mode=mode,source=cfg['source'])
         publish()
         work=d/'model'
-        manifest=stage(cfg['source'],work,mode,tick)
+        manifest=stage(cfg['source'],work,'gpu' if mode=='opencl' else mode,tick)
         save(d/'manifest.json',manifest)
         info.update(message='Starting MODFLOW 6',models=manifest['models'],
                     ims_csv_disabled=manifest['ims_csv_disabled'])
         publish()
-        monitor=Samples(d)
+        monitor=Samples(d,mode=='opencl')
         info['hardware']=monitor.hw
         cmd=[BIN/'mf6.exe'] if mode=='cpu' else [PY,'-E','-s',APP/'forward_cuda.py']
+        if mode=='opencl':cmd.append('--opencl')
         require(cmd[0].is_file(),'Missing '+str(cmd[0]))
         tick()
         monitor.add()
@@ -214,7 +221,7 @@ def main(d):
                     if p.poll() is not None:break
                     info['sample']=monitor.add()
                     require(shutil.disk_usage(d).free>256*MIB,'Less than 256 MiB of disk space left')
-                    if mode=='gpu':
+                    if mode in ('gpu','opencl'):
                         try:info['step']=json.loads((d/'step.json').read_text())
                         except (ValueError,OSError):pass
                     else:

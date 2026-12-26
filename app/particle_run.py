@@ -13,7 +13,7 @@ def run(d):
     from particle_data import load,digest
     cfg=json.loads((d/'request.json').read_text())
     mode=cfg['mode']
-    require(mode in ('cpu','gpu'),'Unknown tracking mode')
+    require(mode in ('cpu','gpu','opencl'),'Unknown tracking mode')
     info=dict(status='running',mode=mode)
     def update(s):
         info['message']=s
@@ -28,13 +28,16 @@ def run(d):
     info.update(metrics=metrics,particles=n,grid=[c.g[k] for k in ('NLAY','NROW','NCOL')],
                 time_unit=c.time_unit,length_unit=c.length_unit,porosity=c.porosity,
                 max_cell_imbalance=c.max_balance,inputs=c.link,release_sha256=digest(d/'release.csv'))
-    est=n*min(4096,2*sum(info['grid'])+10)*(120 if mode=='gpu' else 280)
+    est=n*min(4096,2*sum(info['grid'])+10)*(120 if mode in ('gpu','opencl') else 280)
     require(shutil.disk_usage(d).free>est+512*2**20,'Insufficient disk space for pathlines and safety margin')
-    if mode=='gpu':
-        from particle_cuda import compute
+    if mode in ('gpu','opencl'):
+        if mode=='opencl':
+            from opencl_amd import compute
+        else:
+            from particle_cuda import compute
         stream=compute(c,metrics)
-        info['kernel_sha256']=digest(Path(__file__).with_name('particle_track.cu'))
-        update('Compiling and integrating on CUDA')
+        info['kernel_sha256']=digest(Path(__file__).with_name('opencl_track.cl' if mode=='opencl' else 'particle_track.cu'))
+        update('Compiling and integrating on GPU')
     else:
         from particle_prt import compute
         stream=compute(c,metrics,d)
@@ -64,8 +67,8 @@ def run(d):
             csv_s+=time.perf_counter()-t
             update(f'Events {count}   ·   completed {int(terminated.sum())} of {n}')
     require(np.all(released==1) and np.all(terminated==1),'Some particles did not reach a strong sink')
-    if mode=='gpu':
-        require(metrics['particles_on_gpu']==n and metrics['kernel_s']>0,'CUDA launch not confirmed')
+    if mode in ('gpu','opencl'):
+        require(metrics['particles_on_gpu']==n and metrics['kernel_s']>0,'No GPU kernel launch was recorded')
     for key,name in c.link['paths'].items():
         require(digest(c.paths[key])==c.link['sha256'][name],'Flow data changed during the run')
     partial.rename(d/'pathlines.csv')
