@@ -10,14 +10,28 @@ The updated CUDA solver reuses the multigrid hierarchy on eligible DISV models. 
 
 **Experimental support for NVIDIA GeForce RTX 50 Series.** In a fresh folder, `Start.cmd` selects CUDA 12.8 for RTX 50. The three original kernels compiled for `sm_120`. Numerical tests and timings used an RTX 3070 Ti. Accuracy and performance on RTX 50 hardware remain unverified. [Run the RTX 50 checks](docs/RTX50.md).
 
-The 24 December update added CUDA matrix assembly for supported unconfined DISV cells and an optional PEST++ IES window. Two different synthetic 480,000-cell tests ran on a Ryzen 9 9950X and an RTX 3070 Ti.
+## CPU vs GPU
 
-| Test | CPU | GPU-assisted | CPU / GPU |
-| --- | ---: | ---: | ---: |
-| Confined flow, variable elevations, 113 days | 600.59 s | 42.72 s | 14.06× |
-| 60-day IES, 20 parameters, 72 simulations per backend | 2,246.83 s | 1,037.94 s | 2.16× |
+On the [five-year DISV model](benchmarks/README.md), one forward run took **25.05 s with CUDA** and **473.44 s on CPU**. On a separate 480,000-cell model, PEST++ IES saved **20 min 9 s** over 72 runs.
 
-The first row is one forward simulation. The second uses a four-agent research runner with a separate process per realization. The GUI runs one realization at a time. These are individual measurements.
+[All 14 comparisons, time differences in seconds and accuracy checks](docs/PERFORMANCE.md) · Speedup = CPU time / GPU-assisted time. Blue means the GPU was faster. Orange means the CPU was faster.
+
+![Forward runs on five DISV models. Speedup ranged from 0.88× for 40,000 cells to 18.90× for the five-year case.](docs/assets/forward.png)
+
+PEST and PEST++ GLM estimate parameters using sensitivities. PEST++ IES updates an ensemble. The PEST_HP row covers only the Jacobian. Compare CPU and GPU **within each row**, as the workloads differ.
+
+![Calibration and sensitivity tests. PEST reached 4.59× on the larger case, IES reached 2.16× and 1.56×, GLM reached 1.40×, and the PEST_HP Jacobian reached 1.39×.](docs/assets/calibration.png)
+
+The 480,000-cell IES experiment used four agents. The GUI runs realizations sequentially. GLM ran as a standalone test. The PEST_HP configurations also differed in agent count, output settings and MODFLOW version.
+
+<details>
+<summary>Particle tracking · CPU was faster for 100 and 1,000 particles, CUDA was 1.54× faster for 10,000</summary>
+
+![Particle tracking with a precomputed flow field. Speedups were 0.14×, 0.31× and 1.54× for 100, 1,000 and 10,000 particles.](docs/assets/particles.png)
+
+</details>
+
+## About the application
 
 [Build on Windows](docs/BUILD.md) · [Test results](docs/VALIDATION.md) · [Third-party notices](docs/THIRD_PARTY.md)
 

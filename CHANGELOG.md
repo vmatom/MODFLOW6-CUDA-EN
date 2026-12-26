@@ -2,6 +2,7 @@
 
 ## 2026-12-26 · Newton solver, PEST++ IES and experimental Radeon support
 
+- Added [14 CPU and GPU comparisons](docs/PERFORMANCE.md) and three README charts. A new 40,000-cell PEST++ GLM test took 54.29 s on CPU and 38.74 s with CUDA for 18 runs.
 - Reuse the multigrid hierarchy and run V-cycles through CUDA Graphs on eligible DISV Newton systems.
 - Added optional CUDA assembly of NPF and STO terms and their Newton derivatives. Use `Start-Newton-CUDA.cmd`. The updated installer checks the new MODFLOW callback and rebuilds stale libraries.
 - The persistent PEST++ IES worker now reuses grid connectivity, GPU buffers, the compiled kernel and a CUDA stream across realizations. Hydraulic coefficients and state are refreshed for each model run. Context reuse remains opt-in.
