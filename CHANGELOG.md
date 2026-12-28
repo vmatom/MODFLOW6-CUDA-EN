@@ -1,8 +1,7 @@
 # Changelog
 
-## 28 December 2026 · ModelMuse GPU button
+## 28 December 2026 · Libraries, algorithms and contributors
 
-- Added an independent [ModelMuse add-on](modelmuse/README.md) with device selection, direct export, ModelMonitor launch and verified GPU reports. The original Run command stays available.
 - Documented [libraries, algorithms and contributors](docs/FOUNDATIONS.md).
 
 ## 2026-12-26 · Newton solver, PEST++ IES and experimental Radeon support
