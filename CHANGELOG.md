@@ -1,5 +1,10 @@
 # Changelog
 
+## 28 December 2026 · ModelMuse GPU button
+
+- Added an independent [ModelMuse add-on](modelmuse/README.md) with device selection, direct export, ModelMonitor launch and verified GPU reports. The original Run command stays available.
+- Documented [libraries, algorithms and contributors](docs/FOUNDATIONS.md).
+
 ## 2026-12-26 · Newton solver, PEST++ IES and experimental Radeon support
 
 - Added [14 CPU and GPU comparisons](docs/PERFORMANCE.md) and three README charts. A new 40,000-cell PEST++ GLM test took 54.29 s on CPU and 38.74 s with CUDA for 18 runs.

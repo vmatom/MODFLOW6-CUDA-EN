@@ -1,5 +1,7 @@
 # MODFLOW 6 CUDA · PEST GPU
 
+**[GPU button for ModelMuse 5.5](modelmuse/README.md)** · Run a saved MODFLOW 6 project on NVIDIA CUDA or AMD Radeon. Start with `Start-ModelMuse-GPU.cmd`. [How the GPU solver works and who built the tools behind it](docs/FOUNDATIONS.md).
+
 **26 December 2026** · [Changelog](CHANGELOG.md) · [Newton and Radeon setup, benchmarks and limitations](docs/NEWTON.md) · [PEST++ IES](docs/IES.md)
 
 The updated CUDA solver reuses the multigrid hierarchy on eligible DISV models. Run `Start-Newton-CUDA.cmd` to try partial GPU assembly. In IES, enable CUDA context reuse to keep the workspace between realizations. Both options are experimental.
