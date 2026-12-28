@@ -1,6 +1,8 @@
 # MODFLOW 6 CUDA · PEST GPU
 
-**[GPU button for ModelMuse 5.5](modelmuse/README.md)** · Run a saved MODFLOW 6 project on NVIDIA CUDA or AMD Radeon. Start with `Start-ModelMuse-GPU.cmd`. [How the GPU solver works and who built the tools behind it](docs/FOUNDATIONS.md).
+**[ModelMuse GPU 5.5 · Windows x64 installer](https://github.com/vmatom/MODFLOW6-CUDA-EN/releases/download/modelmuse-gpu-5.5-preview.1/ModelMuse_GPU_5.5_Setup_x64.exe)** · [Source ZIP](https://github.com/vmatom/MODFLOW6-CUDA-EN/releases/download/modelmuse-gpu-5.5-preview.1/ModelMuse_GPU_5.5_Source.zip) · [Setup and usage](modelmuse-gpu/README.md) · [How it works](docs/FOUNDATIONS.md)
+
+The native GPU button runs the open MODFLOW 6 model, including unsaved edits. NVIDIA CUDA has been tested on an RTX 3070 Ti. AMD OpenCL is experimental. Setup downloads about 2.52 GB of verified dependencies.
 
 **26 December 2026** · [Changelog](CHANGELOG.md) · [Newton and Radeon setup, benchmarks and limitations](docs/NEWTON.md) · [PEST++ IES](docs/IES.md)
 

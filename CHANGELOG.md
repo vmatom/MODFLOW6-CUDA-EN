@@ -1,7 +1,9 @@
 # Changelog
 
-## 28 December 2026 · Libraries, algorithms and contributors
+## 28 December 2026 · ModelMuse GPU 5.5 preview 1
 
+- Built a [native Win64 application](modelmuse-gpu/README.md) with per-run device selection, current-model export and ModelMonitor integration.
+- Released the online installer, complete Delphi source ZIP and checksums. Verified installation, the CUDA forward run and uninstallation.
 - Documented [libraries, algorithms and contributors](docs/FOUNDATIONS.md).
 
 ## 2026-12-26 · Newton solver, PEST++ IES and experimental Radeon support

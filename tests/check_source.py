@@ -18,7 +18,7 @@ def main():
     for name in ("README.md", "LICENSING.md"):
         if "GPL-3.0-only" not in (ROOT / name).read_text("utf8"):
             raise ValueError(f"Missing license notice in {name}")
-    for folder in ("app", "tools", "native", "tests", "modelmuse"):
+    for folder in ("app", "tools", "native", "tests", "modelmuse-gpu"):
         for source in (ROOT / folder).rglob("*.py"):
             compile(source.read_text("utf-8"), source.name, "exec")
     refs = json.loads((ROOT / "tools/reference-sha256.json").read_text("ascii"))
@@ -95,7 +95,7 @@ def main():
                  "licenses/MODFLOW6-DISCLAIMER.md", "licenses/LGPL-2.1.txt"):
         if not (ROOT / path).stat().st_size:
             raise ValueError(f"Empty file {path}")
-    subprocess.run([sys.executable, "-B", "-X", "utf8", str(ROOT / "modelmuse/tests/test_selection.py")], check=True)
+    subprocess.run([sys.executable, "-B", "-X", "utf8", str(ROOT / "modelmuse-gpu/tests/test_selection.py")], check=True)
     subprocess.run([sys.executable, "-B", "-X", "utf8", str(ROOT / "tests/test_profiles.py")], check=True)
     print("Syntax, native source presence, notices and export pins OK.")
 
